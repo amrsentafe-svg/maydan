@@ -40,11 +40,6 @@ jobs:
           echo "NDK_HOME=$ANDROID_NDK"
           ls -la "$ANDROID_NDK"
 
-      - name: Install Android SDK components
-        run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125"
-
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install Android Rust target
