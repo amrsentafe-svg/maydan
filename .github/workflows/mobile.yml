@@ -1,0 +1,80 @@
+name: Maydan Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('mobile/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Android Rust target
+        run: rustup target add aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mobile/src-tauri
+
+      - name: Install UI dependencies
+        working-directory: mobile
+        run: bun install
+
+      - name: Generate Android icons
+        working-directory: mobile
+        run: bunx tauri icon src/assets/logo.svg
+
+      - name: Initialize Android project
+        working-directory: mobile
+        run: |
+          if [ ! -d "src-tauri/gen/android" ]; then
+            bunx tauri android init
+          fi
+
+      - name: Add Android network and camera permissions
+        run: |
+          find mobile/src-tauri/gen/android -name AndroidManifest.xml -print0 |
+          while IFS= read -r -d '' manifest; do
+            sed -i '/<manifest /a\    <uses-permission android:name="android.permission.INTERNET" />' "$manifest"
+            sed -i '/<manifest /a\    <uses-permission android:name="android.permission.CAMERA" />' "$manifest"
+          done
+
+      - name: Build debug APK for ARM64
+        working-directory: mobile
+        run: bunx tauri android build --apk --debug --target aarch64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maydan-debug-apk
+          path: mobile/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

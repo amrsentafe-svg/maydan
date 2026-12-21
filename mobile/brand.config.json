@@ -1,0 +1,14 @@
+{
+  "appName": "Maydan",
+  "appNameAr": "ميدان",
+  "tagline": "كل مشروع، بخطوة واضحة",
+  "colors": {
+    "primary": "#2563EB",
+    "secondary": "#14B8A6",
+    "accent": "#F59E0B",
+    "error": "#EF4444",
+    "background": "#F6F8FC",
+    "text": "#0F172A"
+  },
+  "logo": "src/assets/logo.svg"
+}
