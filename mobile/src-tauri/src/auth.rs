@@ -98,11 +98,12 @@ pub async fn refresh_request(client: &Client, refresh_token: &str) -> Result<Aut
 }
 
 pub async fn load_profile(client: &Client, access_token: &str, user_id: &str) -> Result<Profile, String> {
+    let user_filter = format!("eq.{user_id}");
     let response = client
         .get(format!("{SUPABASE_URL}/rest/v1/e_profiles"))
         .header("apikey", SUPABASE_ANON_KEY)
         .bearer_auth(access_token)
-        .query(&[("select", "*"), ("id", &format!("eq.{user_id}"))])
+        .query(&[("select", "*"), ("id", user_filter.as_str())])
         .send()
         .await
         .map_err(|_| "تعذر الاتصال بالخادم".to_owned())?;

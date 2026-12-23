@@ -42,7 +42,8 @@ async fn response_body(response: Response) -> Result<Value, String> {
 
 pub async fn refresh_if_needed(client: &Client, session: &mut Session) -> Result<(), String> {
     if session_near_expiry(session) {
-        let refreshed = refresh_request(client, &session.refresh_token).await?;
+        let refresh_token = session.refresh_token.clone();
+        let refreshed = refresh_request(client, &refresh_token).await?;
         session.access_token = refreshed.access_token;
         session.refresh_token = refreshed.refresh_token;
         session.expires_at = crate::auth::now_seconds_for_api() + refreshed.expires_in;
@@ -70,7 +71,8 @@ pub async fn postgrest_get(
         .map_err(|_| "تعذر الاتصال بالخادم".to_owned())?;
 
     if response.status().as_u16() == 401 {
-        let refreshed = refresh_request(client, &session.refresh_token).await?;
+        let refresh_token = session.refresh_token.clone();
+        let refreshed = refresh_request(client, &refresh_token).await?;
         session.access_token = refreshed.access_token;
         session.refresh_token = refreshed.refresh_token;
         session.expires_at = crate::auth::now_seconds_for_api() + refreshed.expires_in;
