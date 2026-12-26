@@ -3,6 +3,7 @@ use crate::config::{BACKEND_API_URL, SUPABASE_ANON_KEY, SUPABASE_URL};
 use crate::models::Session;
 use reqwest::{Client, Response};
 use serde_json::Value;
+use reqwest::Method;
 
 pub fn session_file(path: &std::path::Path) -> std::path::PathBuf {
     path.join("maydan-session.json")
@@ -97,5 +98,50 @@ pub async fn backend_get(client: &Client, session: &Session, path: &str) -> Resu
         .send()
         .await
         .map_err(|_| "تعذر الاتصال بالخادم".to_owned())?;
+    response_body(response).await
+}
+
+pub async fn postgrest_mutate(
+    client: &Client,
+    session: &mut Session,
+    method: Method,
+    path: &str,
+    query: &[(&str, String)],
+    body: &Value,
+) -> Result<Value, String> {
+    refresh_if_needed(client, session).await?;
+
+    let query_refs: Vec<(&str, &str)> =
+        query.iter().map(|(key, value)| (*key, value.as_str())).collect();
+    let mut response = client
+        .request(method.clone(), format!("{SUPABASE_URL}{path}"))
+        .header("apikey", SUPABASE_ANON_KEY)
+        .bearer_auth(&session.access_token)
+        .header("Prefer", "return=representation")
+        .query(&query_refs)
+        .json(body)
+        .send()
+        .await
+        .map_err(|_| "تعذر الاتصال بالخادم".to_owned())?;
+
+    if response.status().as_u16() == 401 {
+        let refresh_token = session.refresh_token.clone();
+        let refreshed = refresh_request(client, &refresh_token).await?;
+        session.access_token = refreshed.access_token;
+        session.refresh_token = refreshed.refresh_token;
+        session.expires_at = crate::auth::now_seconds_for_api() + refreshed.expires_in;
+        let retry_refs: Vec<(&str, &str)> =
+            query.iter().map(|(key, value)| (*key, value.as_str())).collect();
+        response = client
+            .request(method, format!("{SUPABASE_URL}{path}"))
+            .header("apikey", SUPABASE_ANON_KEY)
+            .bearer_auth(&session.access_token)
+            .header("Prefer", "return=representation")
+            .query(&retry_refs)
+            .json(body)
+            .send()
+            .await
+            .map_err(|_| "تعذر الاتصال بالخادم".to_owned())?;
+    }
     response_body(response).await
 }

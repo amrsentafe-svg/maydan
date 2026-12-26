@@ -62,7 +62,7 @@ button { cursor: pointer; }
 .account-card h2 { margin: 8px 0 0; }
 .account-card p { color: #64748B; }
 .secondary-button { width: 100%; margin-top: 16px; background: #E2E8F0; color: #334155; }
-.tab-bar { position: fixed; z-index: 20; inset-inline: 0; bottom: 0; height: calc(68px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(255,255,255,.96); border-top: 1px solid #E2E8F0; box-shadow: 0 -8px 24px rgba(15,23,42,.06); }
+.tab-bar { position: fixed; z-index: 20; inset-inline: 0; bottom: 0; height: calc(68px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(255,255,255,.96); border-top: 1px solid #E2E8F0; box-shadow: 0 -8px 24px rgba(15,23,42,.06); }
 .tab-bar button { min-height: 48px; border: 0; background: transparent; color: #64748B; display: grid; place-content: center; gap: 2px; font-size: 12px; transition: 150ms ease; }
 .tab-bar button.active { color: var(--color-primary); }
 .offline-banner { position: fixed; z-index: 30; inset-inline: 16px; top: 12px; text-align: center; background: #FEF3C7; color: #92400E; border-radius: 12px; padding: 10px; box-shadow: 0 8px 20px rgba(15,23,42,.12); }
@@ -74,6 +74,55 @@ button { cursor: pointer; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+.clickable { cursor: pointer; }
+.report-status { display: inline-flex; margin-top: 10px; border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 700; }
+.report-status.sent { background: #CCFBF1; color: #0F766E; }
+.report-status.missing { background: #FEF3C7; color: #92400E; }
+.report-cta { width: 100%; min-height: 48px; margin: -6px 0 12px; border: 0; border-radius: 14px; background: var(--color-primary); color: white; font-weight: 700; box-shadow: 0 8px 18px rgba(37,99,235,.18); }
+.page-shell { padding-bottom: 84px; }
+.project-header { min-height: 86px; display: flex; justify-content: space-between; align-items: flex-start; padding: 18px 16px 36px; background: linear-gradient(120deg, var(--color-primary), var(--color-secondary)); }
+.page-content { margin-top: -24px; }
+.project-summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: white; border-radius: 20px; padding: 18px; box-shadow: 0 8px 24px rgba(15,23,42,.08); }
+.project-summary h1 { margin: 0; font-size: 22px; }
+.project-summary .location { margin: 6px 0 0; }
+.progress-ring { --progress: 0deg; width: 84px; height: 84px; flex: 0 0 84px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--color-secondary) var(--progress), #E2E8F0 0); }
+.progress-ring > div { width: 66px; height: 66px; border-radius: 50%; background: white; display: grid; place-content: center; text-align: center; }
+.progress-ring strong, .progress-ring span { display: block; }
+.progress-ring span { color: #64748B; font-size: 11px; }
+.date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.date-grid div { background: white; border-radius: 14px; padding: 12px; display: grid; }
+.date-grid span { color: #64748B; font-size: 12px; }
+.description { background: white; border-radius: 14px; padding: 14px; color: #475569; }
+.detail-card { background: white; border-radius: 20px; padding: 16px; margin: 10px 0; box-shadow: 0 8px 24px rgba(15,23,42,.06); }
+.detail-card h2 { margin: 0 0 12px; font-size: 17px; }
+.detail-card h3 { margin: 18px 0 8px; font-size: 15px; }
+.team-row, .need-row, .expense-row, .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; border-bottom: 1px solid #EEF2F7; }
+.team-row:last-child, .need-row:last-child, .expense-row:last-child, .list-row:last-child { border-bottom: 0; }
+.list-row { justify-content: flex-start; }
+.list-row div { display: grid; }
+.list-row small { color: #64748B; }
+.muted { color: #64748B; }
+.detail-card form { display: grid; gap: 12px; }
+.detail-card label { display: grid; gap: 7px; font-weight: 700; }
+.detail-card input, .detail-card textarea { width: 100%; border: 1px solid #CBD5E1; border-radius: 12px; background: white; color: var(--color-text); padding: 10px 12px; }
+.detail-card textarea { min-height: 86px; resize: vertical; }
+.detail-card input:focus, .detail-card textarea:focus { outline: 3px solid rgba(37,99,235,.12); border-color: var(--color-primary); }
+.slider-label input { border: 0; padding: 0; accent-color: var(--color-primary); }
+.success-animation { margin: 8px 0; border-radius: 12px; background: #CCFBF1; color: #0F766E; text-align: center; padding: 10px; font-weight: 700; animation: successPop 450ms ease-out; }
+@keyframes successPop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.report-row { border-right: 3px solid var(--color-secondary); background: #F8FAFC; border-radius: 10px; padding: 10px; margin-top: 8px; }
+.report-row p { margin: 4px 0; }
+.report-row small { color: #64748B; }
+.need-row { padding: 8px 0; }
+.need-row p { margin: 2px 0; }
+.expense-total { display: flex; justify-content: space-between; background: #EEF6FF; border-radius: 12px; padding: 12px; margin: 12px 0 4px; }
+.expense-row div { display: grid; }
+.expense-row small { color: #64748B; }
+.custody-row { display: flex; justify-content: flex-start; }
+.custody-row > div { display: grid; }
+.custody-row p, .custody-row small { margin: 2px 0; color: #64748B; }
+.back-button { border: 0; background: transparent; color: var(--color-primary); display: inline-flex; align-items: center; gap: 6px; }
+
 @media (prefers-color-scheme: dark) {
   :root { --color-background: #0F172A; --color-text: #F8FAFC; }
   .login-card, .project-card, .empty-state, .account-card { background: #1E293B; }
@@ -82,4 +131,8 @@ button { cursor: pointer; }
   .project-card, .empty-state, .account-card { box-shadow: 0 8px 24px rgba(0,0,0,.25); }
   .secondary-button { background: #334155; color: #E2E8F0; }
   .progress-track { background: #334155; }
+  .project-summary, .date-grid div, .description, .detail-card, .progress-ring > div { background: #1E293B; }
+  .detail-card input, .detail-card textarea { background: #0F172A; border-color: #475569; color: #F8FAFC; }
+  .report-row { background: #0F172A; }
+  .expense-total { background: #172554; }
 }
