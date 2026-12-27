@@ -119,7 +119,8 @@ async fn my_projects(state: State<'_, AppState>, app: AppHandle) -> Result<Vec<P
             .ok_or_else(|| "SessionExpired".to_owned())?
     };
 
-    let user_filter = format!("eq.{}", current.profile.id);
+    let user_id = current.profile.id.clone();
+    let user_filter = format!("eq.{user_id}");
     let assignments_value = postgrest_get(
         &state.client,
         &mut current,
@@ -352,15 +353,22 @@ async fn save_report(
         return Err("نسبة الإنجاز يجب أن تكون بين 0 و 100".to_owned());
     }
     let mut current = current_session(&state, &app)?;
+    let author_id = current.profile.id.clone();
+    let author_name = current.profile.full_name.clone();
+    let project_id = input.project_id.clone();
+    let report_date = input.report_date.clone();
+    let project_filter = format!("eq.{project_id}");
+    let report_date_filter = format!("eq.{report_date}");
+    let author_filter = format!("eq.{author_id}");
     let existing_value = postgrest_get(
         &state.client,
         &mut current,
         "/rest/v1/e_daily_reports",
         &[
             ("select", "id".to_owned()),
-            ("project_id", format!("eq.{}", input.project_id)),
-            ("report_date", format!("eq.{}", input.report_date)),
-            ("author_id", format!("eq.{}", current.profile.id)),
+            ("project_id", project_filter),
+            ("report_date", report_date_filter),
+            ("author_id", author_filter),
         ],
     )
     .await?;
@@ -373,9 +381,9 @@ async fn save_report(
         .map(ToOwned::to_owned);
 
     let body = json!({
-        "project_id": input.project_id,
-        "report_date": input.report_date,
-        "author_id": current.profile.id,
+        "project_id": project_id,
+        "report_date": report_date,
+        "author_id": author_id,
         "work_done": input.work_done,
         "issues": input.issues,
         "progress_percent": input.progress_percent
@@ -408,7 +416,7 @@ async fn save_report(
         .first()
         .and_then(parse_daily_report)
         .ok_or_else(|| "تعذر حفظ التقرير".to_owned())?;
-    saved.author_name = Some(current.profile.full_name.clone());
+    saved.author_name = Some(author_name);
 
     save_current_session(&state, &app, &current)?;
     Ok(saved)
@@ -424,9 +432,12 @@ async fn create_need(
         return Err("تفاصيل الطلب مطلوبة".to_owned());
     }
     let mut current = current_session(&state, &app)?;
+    let requested_by = current.profile.id.clone();
+    let requester_name = current.profile.full_name.clone();
+    let project_id = input.project_id.clone();
     let body = json!({
-        "project_id": input.project_id,
-        "requested_by": current.profile.id,
+        "project_id": project_id,
+        "requested_by": requested_by,
         "details": input.details
     });
     let value = postgrest_mutate(
@@ -448,7 +459,7 @@ async fn create_need(
         details: row.get("details").and_then(Value::as_str).unwrap_or_default().to_owned(),
         fulfilled_at: row.get("fulfilled_at").and_then(Value::as_str).map(ToOwned::to_owned),
         created_at: row.get("created_at").and_then(Value::as_str).map(ToOwned::to_owned),
-        requester_name: Some(current.profile.full_name.clone()),
+        requester_name: Some(requester_name),
     };
     save_current_session(&state, &app, &current)?;
     Ok(need)
@@ -505,12 +516,16 @@ async fn add_expense(
         return Err("المبلغ يجب أن يكون أكبر من صفر".to_owned());
     }
     let mut current = current_session(&state, &app)?;
+    let user_id = current.profile.id.clone();
+    let project_id = input.project_id.clone();
+    let description = input.description.clone();
+    let expense_date = input.expense_date.clone();
     let body = json!({
-        "project_id": input.project_id,
-        "user_id": current.profile.id,
+        "project_id": project_id,
+        "user_id": user_id,
         "amount": input.amount,
-        "description": input.description,
-        "expense_date": input.expense_date
+        "description": description,
+        "expense_date": expense_date
     });
     let value = postgrest_mutate(
         &state.client,
@@ -544,14 +559,17 @@ async fn my_expenses(
     project_id: String,
 ) -> Result<Vec<Expense>, String> {
     let mut current = current_session(&state, &app)?;
+    let user_id = current.profile.id.clone();
+    let project_filter = format!("eq.{project_id}");
+    let user_filter = format!("eq.{user_id}");
     let value = postgrest_get(
         &state.client,
         &mut current,
         "/rest/v1/e_expenses",
         &[
             ("select", "id,project_id,user_id,amount,description,expense_date,created_at".to_owned()),
-            ("project_id", format!("eq.{project_id}")),
-            ("user_id", format!("eq.{}", current.profile.id)),
+            ("project_id", project_filter),
+            ("user_id", user_filter),
             ("order", "expense_date.desc,created_at.desc".to_owned()),
         ],
     )
@@ -580,13 +598,15 @@ async fn my_custody(
     app: AppHandle,
 ) -> Result<Vec<ToolCustody>, String> {
     let mut current = current_session(&state, &app)?;
+    let user_id = current.profile.id.clone();
+    let user_filter = format!("eq.{user_id}");
     let value = postgrest_get(
         &state.client,
         &mut current,
         "/rest/v1/e_tool_custody",
         &[
             ("select", "id,tool_id,project_id,issued_at,returned_at,e_tools(id,name,serial_no),e_projects(id,name)".to_owned()),
-            ("user_id", format!("eq.{}", current.profile.id)),
+            ("user_id", user_filter),
             ("returned_at", "is.null".to_owned()),
             ("order", "issued_at.desc".to_owned()),
         ],
