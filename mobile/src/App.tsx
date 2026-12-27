@@ -348,7 +348,7 @@ function ProjectPage({
           <form onSubmit={submitReport}>
             <label>ما تم إنجازه *<textarea value={workDone} onChange={(event) => setWorkDone(event.target.value)} required /></label>
             <label>المعوقات<textarea value={issues} onChange={(event) => setIssues(event.target.value)} /></label>
-            <label className="slider-label">نسبة الإنجاز <strong>{progress}%}
+            <label className="slider-label">نسبة الإنجاز <strong>{progress}%</strong>
               <input type="range" min="0" max="100" value={progress} onChange={(event) => setProgress(Number(event.target.value))} />
             </label>
             <button className="primary-button" type="submit" disabled={saving}>{saving ? "جاري الحفظ..." : today?.my_report ? "تحديث التقرير" : "حفظ التقرير"}</button>
